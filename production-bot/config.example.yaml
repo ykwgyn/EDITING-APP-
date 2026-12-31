@@ -1,0 +1,85 @@
+# Copy to config.yaml and fill in.  Never put passwords in this file:
+# the bot opens each portal in its own saved browser profile and you log in
+# by hand once (2FA included); it reuses that session afterwards.
+
+check_every_minutes: 5
+working_hours: {start: "07:30", end: "18:30", days: [mon, tue, wed, thu, fri]}
+
+# ---------- what happens when a new scan arrives ----------
+print:
+  enabled: true
+  printer: ""                 # "" = Windows default printer, or e.g. "HP LaserJet Reception"
+  black_and_white: true       # saves ink
+  sumatra_path: "C:/Program Files/SumatraPDF/SumatraPDF.exe"
+
+alerts:
+  desktop_popup: true         # Windows notification + sound on this PC
+  email_to: []                # e.g. ["reception@adgdentalservices.com"] (sent via Microsoft 365)
+  teams_webhook_url: ""       # optional: post alerts in a Teams channel
+
+# ---------- Microsoft 365 (Outlook + Admin Checklist in OneDrive/SharePoint) ----------
+microsoft:
+  enabled: true
+  client_id: ""               # Azure app registration (see README step 4)
+  tenant: "organizations"
+  # inboxes to watch for portal notification emails ("me" = the signed-in account)
+  mailboxes: ["reception@adgdentalservices.com", "reception@griffendental.co.uk"]
+  # Admin Checklist workbook + the Excel TABLE on the Job Tracking sheet that rows are added to
+  checklist_drive_item_path: "/Admin Group - Checklist.xlsx"   # path in the signed-in user's OneDrive
+  checklist_sharepoint_site: ""   # or a SharePoint site id if the file lives in SharePoint
+  job_tracking_table: "JobTracking"
+  # columns in the table, in order. Values available: date, lab, portal, job_id,
+  # practice, patient, work, due, status, uploaded_by
+  job_tracking_columns: [date, lab, job_id, practice, patient, work, due, status]
+
+# ---------- Grok (xAI) - summaries and reply drafts for SDS messages ----------
+grok:
+  enabled: true
+  api_key_env: "XAI_API_KEY"  # set this environment variable on the PC; don't paste keys here
+  model: "grok-4"             # use the model name your xAI account shows
+  send_patient_names: false   # false = patient names are masked before anything goes to xAI
+
+# ---------- which lab a scan belongs to ----------
+# First match wins: the portal account it arrived in, then the practice name.
+lab_rules:
+  by_account: {}              # e.g. {"medit:adg": ADG, "medit:griffen": GRIFFEN, "itero:bcb": BCB}
+  by_practice_file: "practice_labs.csv"   # CSV: practice,lab  (export from the Admin Checklist)
+  default_lab: "CHECK"
+
+# ---------- portals ----------
+# Each portal: where the case list is, and CSS selectors for one row and its fields.
+# Fill the selectors in once by looking at the real page (README step 6) -
+# they differ per site and change when the site is redesigned.
+portals:
+  - name: sds
+    kind: outsourcing         # jobs we upload + messages from SDS
+    account: sds:main
+    start_url: "https://<sds-portal-address>/orders"
+    row: "table.orders tbody tr"
+    fields: {job_id: "td:nth-child(1)", practice: "td:nth-child(2)", patient: "td:nth-child(3)",
+             work: "td:nth-child(4)", due: "td:nth-child(6)", status: "td:nth-child(7)"}
+    messages_url: "https://<sds-portal-address>/messages"
+    message_row: ".message-list .message.unread"
+    message_fields: {msg_id: "@data-id", job_id: ".job-ref", text: ".body", sender: ".from"}
+
+  - name: medit
+    kind: scans
+    account: medit:adg
+    start_url: "https://<medit-link-case-list-address>"
+    row: "<one case row>"
+    fields: {job_id: "<case number>", practice: "<clinic name>", patient: "<patient>", date: "<received>"}
+    open_case: "<link to open the case>"
+    rx_pdf_button: "<button/link that downloads the Rx / order form PDF>"
+  # - {name: itero,   kind: scans, account: itero:adg,   ...}
+  # - {name: 3shape,  kind: scans, account: 3shape:adg,  ...}
+  # - {name: dentalx, kind: scans, account: dentalx:adg, ...}
+
+# Optional backup: many scan portals also email you when a case arrives.
+# The bot can watch the reception inbox for these (needs microsoft.enabled).
+email_watch:
+  enabled: true
+  rules:
+    - {from_contains: "medit",   subject_contains: "case",  portal: medit}
+    - {from_contains: "itero",   subject_contains: "",      portal: itero}
+    - {from_contains: "3shape",  subject_contains: "",      portal: 3shape}
+    - {from_contains: "sds",     subject_contains: "message", portal: sds, is_message: true}

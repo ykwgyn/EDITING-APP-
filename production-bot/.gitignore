@@ -1,0 +1,9 @@
+# private to the lab PC - never commit
+config.yaml
+state.json
+bot.log
+ms_token_cache.json
+browser_profiles/
+downloads/
+practice_labs.csv
+__pycache__/

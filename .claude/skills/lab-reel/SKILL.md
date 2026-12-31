@@ -14,8 +14,9 @@ ffmpeg is required.
 
 ## 1. Brief (ask only what is missing)
 - Lab: ADG / Griffen / BCB
-- Style: **upbeat** (cut every 2 beats ~1s, punch-in + flash on each bar) or
-  **slow** (cut every 4 beats / one bar, slow push-in)
+- Style: **upbeat** (118 bpm, cut every 2 beats ~1s, punch-in + flash on each bar),
+  **hiphop** (90 bpm boom-bap, 808 bass, swung hats, cut every 2 beats ~1.3s, punch-in + flash), or
+  **slow** (72 bpm, cut every 4 beats / one bar, slow push-in)
 - Music: the user's song (file) **or** "make one" (original, royalty-free)
 - Footage: Drive folder or uploaded files
 - Title (2 short lines) - defaults: ADG "From print / to polish.",
@@ -38,13 +39,13 @@ ffmpeg is required.
 
 ## 3. Music
 - **Generate**: decide the shot count first. Upbeat: shots x 2 beats; slow: shots x 4 beats.
-  Length in seconds = beats x 60 / bpm (upbeat 118 bpm, slow 72 bpm); make it a whole
+  Length in seconds = beats x 60 / bpm (upbeat 118, hiphop 90, slow 72 bpm); make it a whole
   number of bars (4 beats).
-  `python scripts/make_music.py upbeat|slow OUT.wav --seconds S [--seed N]` -> OUT.wav + OUT.beats.json.
+  `python scripts/make_music.py upbeat|hiphop|slow OUT.wav --seconds S [--seed N]` -> OUT.wav + OUT.beats.json.
   The final hit lands exactly where the end card starts. Different `--seed` = variation.
-- **User's song**: `python scripts/beats.py SONG --style upbeat|slow [--start S] [--bpm N]`
+- **User's song**: `python scripts/beats.py SONG --style upbeat|hiphop|slow [--start S] [--bpm N]`
   -> SONG.beats.json. Pick `music_start` at a strong part (drop / chorus); check the
-  bpm printed looks right (slow songs 55-100, upbeat 95-150; else pass `--bpm`).
+  bpm printed looks right (slow 55-100, hiphop 70-105, upbeat 95-150; else pass `--bpm`).
   Remind the user that a commercial song needs a licence for business accounts;
   the safest is adding licensed music in Instagram when posting.
 

@@ -5,7 +5,7 @@ usage: build_reel.py PLAN.json
 PLAN.json:
 {
   "lab": "ADG",
-  "style": "upbeat" | "slow",
+  "style": "upbeat" | "hiphop" | "slow",
   "music": "track.wav",                 # any audio file
   "beats": "track.beats.json",          # from make_music.py or beats.py
   "music_start": 0.0,                   # where in the song the reel starts (s)
@@ -29,7 +29,7 @@ P = json.load(open(sys.argv[1]))
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = P.get("font", os.path.join(HERE, "..", "assets", "fonts", "Montserrat-800.ttf"))
 W, H = P.get("size", [1080, 1920]); FPS = P.get("fps", 25)
-style = P.get("style", "upbeat"); up = style == "upbeat"
+style = P.get("style", "upbeat"); up = style in ("upbeat", "hiphop")
 every = P.get("cut_every", 2 if up else 4)
 B = json.load(open(P["beats"]))
 m0 = P.get("music_start", 0.0)

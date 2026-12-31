@@ -5,11 +5,11 @@ double/half-time mistakes; --bpm forces a tempo you know."""
 import json, argparse, numpy as np, librosa
 ap = argparse.ArgumentParser(); ap.add_argument('song')
 ap.add_argument('--start', type=float, default=0.0); ap.add_argument('--bpm', type=float)
-ap.add_argument('--style', default='upbeat', choices=['upbeat', 'slow', 'hiphop'])
+ap.add_argument('--style', default='upbeat', choices=['upbeat', 'slow', 'hiphop', 'trap'])
 a = ap.parse_args()
 y, sr = librosa.load(a.song, sr=22050, mono=True, offset=a.start)
 o = librosa.onset.onset_strength(y=y, sr=sr)
-lo, hi = {'slow': (55, 100), 'hiphop': (70, 105), 'upbeat': (95, 150)}[a.style]
+lo, hi = {'slow': (55, 100), 'hiphop': (70, 105), 'upbeat': (95, 150), 'trap': (125, 160)}[a.style]
 if a.bpm: bpm = a.bpm
 else:
     tg = librosa.feature.tempogram(onset_envelope=o, sr=sr)
